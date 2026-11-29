@@ -107,3 +107,14 @@ func handlerAddFeed(s *state, cmd command) error {
 	fmt.Printf("%v", feed)
 	return nil
 }
+
+func handlerFeeds(s *state, cmd command) error {
+	feeds_rows, err := s.db.GetFeeds(context.Background())
+	if err != nil {
+		return err
+	}
+	for row := range feeds_rows {
+		fmt.Println(feeds_rows[row])
+	}
+	return nil
+}
