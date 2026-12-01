@@ -1,0 +1,14 @@
+services:
+  db:                              # a name for this container ("db")
+    image: postgres:18             # which image: official Postgres, version 18 (same as yours)
+    environment:                   # settings the image reads at startup
+      POSTGRES_USER: gator
+      POSTGRES_PASSWORD: gator
+      POSTGRES_DB: gator           # creates this database automatically
+    ports:
+      - "5433:5432"                # YOUR computer's 5433 → the container's 5432
+    volumes:
+      - pgdata:/var/lib/postgresql # keep the data when the container is removed
+
+volumes:
+  pgdata:

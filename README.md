@@ -6,7 +6,7 @@ Gator is an RSS feed aggregator CLI. It fetches RSS feeds from the internet and 
 ## Requirements
 
 - [Go](https://go.dev/doc/install) 1.27+
-- [PostgreSQL](https://www.postgresql.org/download/)
+- [Docker](https://docs.docker.com/get-docker/), to run Postgres
 - [Goose](https://github.com/pressly/goose), for the database migrations
 
 ## Installation
@@ -19,29 +19,32 @@ go install github.com/kerokeroe/gator@latest
 
 ## Setup
 
-1. Create the database:
-
-```
-psql -c "CREATE DATABASE gator;"
-```
-
-2. Run the migrations. They live in this repo, so clone it first:
+1. Clone the repo and start Postgres in Docker:
 
 ```
 git clone https://github.com/kerokeroe/gator.git
-cd gator/sql/schema
-goose postgres "postgres://user:password@localhost:5432/gator?sslmode=disable" up
+cd gator
+docker compose up -d
+```
+
+This starts Postgres on port 5433 (so it doesn't clash with a Postgres you might already have on 5432), with user, password and database all set to `gator`.
+
+2. Create the tables:
+
+```
+cd sql/schema
+goose postgres "postgres://gator:gator@localhost:5433/gator?sslmode=disable" up
 ```
 
 3. Create `~/.gatorconfig.json` (note the dot, it's a hidden file):
 
 ```json
 {
-  "db_url": "postgres://user:password@localhost:5432/gator?sslmode=disable"
+  "db_url": "postgres://gator:gator@localhost:5433/gator?sslmode=disable"
 }
 ```
 
-Replace `user` and `password` with your own Postgres login.
+Already have your own Postgres? Skip `docker compose` and use your own login, port and database in both URLs instead.
 
 ## Usage
 
