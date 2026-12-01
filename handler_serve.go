@@ -4,11 +4,17 @@ import (
 	"context"
 	"encoding/json"
 	"net/http"
+
+	"github.com/kerokeroe/gator/internal/database"
 )
 
-func handleGetFeeds(s *state) http.HandlerFunc {
+type feedsGetter interface {
+	GetFeeds(ctx context.Context) ([]database.GetFeedsRow, error)
+}
+
+func handleGetFeeds(store feedsGetter) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		dbRow, err := s.db.GetFeeds(context.Background())
+		dbRow, err := store.GetFeeds(context.Background())
 		if err != nil {
 			http.Error(w, "couldn't get feeds", http.StatusInternalServerError)
 			return
@@ -24,7 +30,7 @@ func handleGetFeeds(s *state) http.HandlerFunc {
 }
 func handlerServe(s *state, cmd command) error {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /feeds", handleGetFeeds(s))
+	mux.HandleFunc("GET /feeds", handleGetFeeds(s.db))
 	err := http.ListenAndServe(":8080", mux)
 	if err != nil {
 		return err
