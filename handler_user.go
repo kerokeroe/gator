@@ -223,7 +223,14 @@ func handlerBrowse(s *state, cmd command, user database.User) error {
 		return err
 	}
 	for _, post := range posts {
-		fmt.Printf("%v\nPosted on: %v\n%v\n", post.Title, post.PublishedAt.Time, post.Description)
+		if post.PublishedAt.Valid == true {
+			fmt.Printf("%v\nPosted on: %v\n%v\n", post.Title, post.PublishedAt.Time.Format("Jan 2 2006, 15:04"), post.Url)
+		} else {
+			fmt.Printf("%v\nPosted on: unknown date\n%v\n", post.Title, post.Url)
+
+		}
+		fmt.Println("---------------------------")
+
 	}
 
 	return nil
