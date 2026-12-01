@@ -27,6 +27,7 @@ func main() {
 	cmds := commands{
 		handlers: make(map[string]func(*state, command) error),
 	}
+	cmds.register("serve", handlerServe)
 	cmds.register("login", handlerLogin)
 	cmds.register("register", handlerRegister)
 	cmds.register("reset", handlerReset)
