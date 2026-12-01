@@ -104,4 +104,20 @@ curl localhost:8080/feeds
 
 If the database can't be reached, the server answers with `500 Internal Server Error`.
 
+### Run the API with Docker
+
+You can run the database and the API together, without installing Go:
+
+```
+docker compose up -d --build
+```
+
+This starts Postgres and `gator serve` in two containers. The first time, create the tables (see Setup step 2), then:
+
+```
+curl localhost:8080/feeds
+```
+
+The API container gets its database address from the `DB_URL` environment variable (set in `docker-compose.yml`), so it doesn't need a config file.
+
 ![gator browse showing the newest posts](docs/browse.png)
