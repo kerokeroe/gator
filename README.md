@@ -68,3 +68,5 @@ gator browse 5      # shows the 5 newest posts (default 2)
 | `agg <interval>` | Fetch feeds in a loop, e.g. `30s`, `1m`, `1h`. Please be nice to the servers |
 | `browse [limit]` | Show the newest posts from feeds you follow |
 | `reset` | Deletes **all** users and everything they own. For development only. Do not run this for fun |
+
+![gator browse showing the newest posts](docs/browse.png)
