@@ -1,0 +1,14 @@
+name: CI                         # the name shown on GitHub
+
+on: [push, pull_request]         # WHEN: on every push and every PR
+
+jobs:
+  test:
+    runs-on: ubuntu-latest       # WHERE: a fresh Linux machine
+    steps:
+      - uses: actions/checkout@v4          # 1. download your code
+      - uses: actions/setup-go@v5          # 2. install Go…
+        with:
+          go-version-file: go.mod          #    …the version from your go.mod
+      - run: go vet ./...                  # 3. your usual checks
+      - run: go test ./...
