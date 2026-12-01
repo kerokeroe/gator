@@ -6,9 +6,8 @@ import (
 	"net/http"
 )
 
-func handlerServe(s *state, cmd command) error {
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /feeds", func(w http.ResponseWriter, r *http.Request) {
+func handleGetFeeds(s *state) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
 		dbRow, err := s.db.GetFeeds(context.Background())
 		if err != nil {
 			http.Error(w, "couldn't get feeds", http.StatusInternalServerError)
@@ -21,7 +20,11 @@ func handlerServe(s *state, cmd command) error {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(parsedRow)
-	})
+	}
+}
+func handlerServe(s *state, cmd command) error {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /feeds", handleGetFeeds(s))
 	err := http.ListenAndServe(":8080", mux)
 	if err != nil {
 		return err
