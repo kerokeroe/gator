@@ -78,12 +78,12 @@ func handlerAgg(s *state, cmd command) error {
 	if len(cmd.args) < 1 {
 		return errors.New("write time between fetches")
 	}
-	time_between_reqs, err := time.ParseDuration(cmd.args[0])
+	interval, err := time.ParseDuration(cmd.args[0])
 	if err != nil {
 		return err
 	}
-	fmt.Printf("Collecting feeds every %v\n", time_between_reqs)
-	ticker := time.NewTicker(time_between_reqs)
+	fmt.Printf("Collecting feeds every %v\n", interval)
+	ticker := time.NewTicker(interval)
 	for ; ; <-ticker.C {
 		err := scrapeFeeds(s)
 		if err != nil {
@@ -97,14 +97,13 @@ func handlerAddFeed(s *state, cmd command, user database.User) error {
 		return errors.New("name and url is needed")
 	}
 
-	user_id := user.ID
 	params := database.CreateFeedParams{
 		ID:        uuid.New(),
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
 		Name:      cmd.args[0],
 		Url:       cmd.args[1],
-		UserID:    user_id,
+		UserID:    user.ID,
 	}
 
 	feed, err := s.db.CreateFeed(context.Background(), params)
@@ -115,7 +114,7 @@ func handlerAddFeed(s *state, cmd command, user database.User) error {
 		ID:        uuid.New(),
 		CreatedAt: time.Now(),
 		UpdatedAt: time.Now(),
-		UserID:    user_id,
+		UserID:    user.ID,
 		FeedID:    params.ID,
 	}
 	_, err = s.db.CreateFeedFollow(context.Background(), paramsFollow)
@@ -127,12 +126,12 @@ func handlerAddFeed(s *state, cmd command, user database.User) error {
 }
 
 func handlerFeeds(s *state, cmd command) error {
-	feeds_rows, err := s.db.GetFeeds(context.Background())
+	feedsRows, err := s.db.GetFeeds(context.Background())
 	if err != nil {
 		return err
 	}
-	for row := range feeds_rows {
-		fmt.Println(feeds_rows[row])
+	for _, row := range feedsRows {
+		fmt.Println(row)
 	}
 	return nil
 }
@@ -156,11 +155,11 @@ func handlerFollow(s *state, cmd command, user database.User) error {
 		UserID:    userID,
 		FeedID:    feedID,
 	}
-	feed_follow, err := s.db.CreateFeedFollow(context.Background(), params)
+	feedFollow, err := s.db.CreateFeedFollow(context.Background(), params)
 	if err != nil {
 		return err
 	}
-	fmt.Printf("%v, %v \n", feed_follow.FeedName, feed_follow.Username)
+	fmt.Printf("%v, %v \n", feedFollow.FeedName, feedFollow.Username)
 	return nil
 }
 
