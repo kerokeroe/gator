@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 
@@ -9,15 +10,9 @@ import (
 )
 
 func handlerBrowse(s *state, cmd command, user database.User) error {
-	limit := 0
-	if len(cmd.args) < 1 {
-		limit = 2
-	} else {
-		parsed, err := strconv.Atoi(cmd.args[0])
-		if err != nil {
-			return err
-		}
-		limit = parsed
+	limit, err := parseLimit(cmd.args)
+	if err != nil {
+		return err
 	}
 
 	params := database.GetPostsForUserParams{
@@ -40,4 +35,18 @@ func handlerBrowse(s *state, cmd command, user database.User) error {
 	}
 
 	return nil
+}
+
+func parseLimit(args []string) (int, error) {
+	if len(args) == 0 {
+		return 2, nil
+	}
+	num, err := strconv.Atoi(args[0])
+	if err != nil {
+		return 0, err
+	}
+	if num >= 1 {
+		return num, nil
+	}
+	return 0, errors.New("the number must be bigger than 0")
 }
