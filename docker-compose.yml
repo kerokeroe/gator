@@ -1,4 +1,13 @@
 services:
+  api:
+    build: .                     # build the image from your Dockerfile
+    command: ["serve"]           # run "gator serve" in this container
+    environment:
+      DB_URL: "postgres://gator:gator@db:5432/gator?sslmode=disable"
+    ports:
+      - "8080:8080"              # your computer's 8080 → the container's 8080
+    depends_on:
+      - db                       # start db before api 
   db:                              # a name for this container ("db")
     image: postgres:18             # which image: official Postgres, version 18 (same as yours)
     environment:                   # settings the image reads at startup
@@ -12,3 +21,4 @@ services:
 
 volumes:
   pgdata:
+
