@@ -71,6 +71,37 @@ gator browse 5      # shows the 5 newest posts (default 2)
 | `unfollow <url>` | Unfollow a feed |
 | `agg <interval>` | Fetch feeds in a loop, e.g. `30s`, `1m`, `1h`. Please be nice to the servers |
 | `browse [limit]` | Show the newest posts from feeds you follow |
+| `serve` | Start the HTTP API on port 8080 |
 | `reset` | Deletes **all** users and everything they own. For development only. Do not run this for fun |
+
+## HTTP API
+
+Gator can also serve your data over HTTP, so other programs (a website, a script) can use it:
+
+```
+gator serve
+```
+
+The server runs on port 8080 until you stop it with Ctrl+C.
+
+### `GET /feeds`
+
+Returns all feeds and the user who added each one.
+
+```
+curl localhost:8080/feeds
+```
+
+```json
+[
+  {
+    "feed_name": "Hacker News",
+    "url": "https://news.ycombinator.com/rss",
+    "username": "kero"
+  }
+]
+```
+
+If the database can't be reached, the server answers with `500 Internal Server Error`.
 
 ![gator browse showing the newest posts](docs/browse.png)
