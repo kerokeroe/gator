@@ -37,7 +37,7 @@ func TestGetFeedsOK(t *testing.T) {
 	}
 }
 
-func TestGetFeedsDBERrror(t *testing.T) {
+func TestGetFeedsDBErrror(t *testing.T) {
 	store := fakeStore{err: errors.New("db down")}
 	req := httptest.NewRequest("GET", "/feeds", nil)
 	rec := httptest.NewRecorder()
