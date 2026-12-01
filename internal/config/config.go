@@ -2,6 +2,7 @@ package config
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 )
@@ -26,14 +27,21 @@ func Read() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+
+	var cfg Config
+
 	data, err := os.ReadFile(filePath)
-	if err != nil {
+	if err == nil {
+		err = json.Unmarshal(data, &cfg)
+		if err != nil {
+			return Config{}, err
+		}
+	} else if !errors.Is(err, os.ErrNotExist) {
 		return Config{}, err
 	}
-	var cfg Config
-	err = json.Unmarshal(data, &cfg)
-	if err != nil {
-		return Config{}, err
+
+	if os.Getenv("DB_URL") != "" {
+		cfg.DBURL = os.Getenv("DB_URL")
 	}
 	return cfg, nil
 }
