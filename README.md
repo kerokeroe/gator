@@ -1,4 +1,5 @@
 # Gator
+![CI](https://github.com/kerokeroe/gator/actions/workflows/ci.yml/badge.svg)
 
 Gator is an RSS feed aggregator CLI. It fetches RSS feeds from the internet and stores the posts in a Postgres database, so you can read all your favourite blogs from the terminal.
 
